@@ -80,7 +80,7 @@
 ---@class LibShowMePage
 ---@field key string for Open
 ---@field title string
----@field icon string|number a texture's path or file id
+---@field icon? string|number a texture's path or file id
 ---@field Lines fun(): LibShowMeLine[] what it says now, asked each time the page opens
 
 ---A line of a page: a heading, or a text with or without an icon before it. Texts may have the game's
