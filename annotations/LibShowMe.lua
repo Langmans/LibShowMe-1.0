@@ -30,6 +30,8 @@
 ---@class LibShowMeStep
 ---@field key string what Did must be called with to go on
 ---@field text string what to do, and why
+---@field title? string above the text
+---@field icon? string|number before that title: a texture's path or file id
 ---@field Target? fun(): Frame? what to point at now; nil when there is none, which skips the step. Without this function the step stands in the middle of the screen, as a question or a word first
 ---@field Enter? fun() gets things ready for the step, before its Target is asked; never in combat
 ---@field yes? string the button that goes on, instead of Next
@@ -60,6 +62,8 @@
 ---@field title FontString
 ---@field count FontString
 ---@field text FontString
+---@field icon Texture
+---@field subtitle FontString the step's own title
 ---@field next Button
 ---@field stop Button
 ---@field light Frame

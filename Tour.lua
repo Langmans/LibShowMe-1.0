@@ -14,6 +14,8 @@ local Tour = lib.tourMeta.__index
 local WIDTH, PADDING, BUTTON_WIDTH, BUTTON_HEIGHT = 250, 10, 80, 20
 -- The arrow is drawn out of lines, the longest twice as wide as the arrow is high.
 local ARROW_LINES, GAP = 12, 8
+-- The line with a step's own title and icon.
+local ICON, HEAD_GAP = 26, 6
 -- How often the target is looked at, in seconds.
 local INTERVAL = 0.1
 local LIGHT_BACKDROP = { edgeFile = [[Interface\Buttons\WHITE8X8]], edgeSize = 2 }
@@ -77,8 +79,11 @@ local function NewTip()
     local count = lib.NewText(frame, 11)
     count:SetPoint("TOPRIGHT", -PADDING, -PADDING)
     local text = lib.NewText(frame, 12)
-    text:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
     text:SetWidth(WIDTH - 2 * PADDING)
+
+    local icon = lib.NewIcon(frame, ICON)
+    icon:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -HEAD_GAP)
+    local subtitle = lib.NewText(frame, 14)
 
     local next = NewButton(frame, function()
         local tour = lib.current
@@ -119,6 +124,8 @@ local function NewTip()
         title = title,
         count = count,
         text = text,
+        icon = icon,
+        subtitle = subtitle,
         next = next,
         stop = stop,
         light = light,
@@ -181,6 +188,32 @@ local function Count(tour)
     return at .. "/" .. all
 end
 
+---Writes the step in the box: its own title and icon, when it has them, above the text.
+---@param tip LibShowMeTip
+---@param tour LibShowMeTour
+---@param step LibShowMeStep
+local function Write(tip, tour, step)
+    tip.title:SetText(tour.title)
+    tip.count:SetText(Count(tour))
+    tip.icon:SetShown(step.icon ~= nil)
+    tip.icon:SetTexture(step.icon)
+    tip.subtitle:SetShown(step.icon ~= nil or step.title ~= nil)
+    tip.subtitle:SetText(step.title or "")
+    tip.subtitle:ClearAllPoints()
+    -- The icon keeps its place while it is hidden: without one the title begins where it would.
+    tip.subtitle:SetPoint("LEFT", tip.icon, step.icon and "RIGHT" or "LEFT", step.icon and 8 or 0, 0)
+    local head = tip.subtitle:IsShown() and ICON + HEAD_GAP or 0
+    tip.text:ClearAllPoints()
+    tip.text:SetPoint("TOPLEFT", tip.title, "BOTTOMLEFT", 0, -HEAD_GAP - head)
+    tip.text:SetText(step.text)
+
+    local last = tour.index == #tour.steps
+    Label(tip.next, step.yes or last and OKAY or NEXT)
+    Label(tip.stop, step.no or CLOSE)
+    tip.stop:SetShown(not last)
+    tip.frame:SetHeight(3 * PADDING + BUTTON_HEIGHT + 20 + head + tip.text:GetStringHeight())
+end
+
 ---Points at the step's target as it is now; gone while the target is, and in combat.
 ---@param self LibShowMeTour
 function Tour:Update()
@@ -208,14 +241,7 @@ function Tour:Update()
     if tip.step ~= step then
         tip.step = step
         if not step.Target then ToMiddle(tip) end
-        local last = self.index == #self.steps
-        tip.title:SetText(self.title)
-        tip.count:SetText(Count(self))
-        tip.text:SetText(step.text)
-        Label(tip.next, step.yes or last and OKAY or NEXT)
-        Label(tip.stop, step.no or CLOSE)
-        tip.stop:SetShown(not last)
-        tip.frame:SetHeight(3 * PADDING + BUTTON_HEIGHT + 20 + tip.text:GetStringHeight())
+        Write(tip, self, step)
     end
     tip.frame:Show()
 end

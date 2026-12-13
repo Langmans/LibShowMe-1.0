@@ -269,6 +269,26 @@ describe("a tour", function()
         assert.is_true(tip.arrow.pulse.playing)
     end)
 
+    it("shows a step's own title and icon, when it has them", function()
+        assert.is_false(tip.icon.shown or tip.subtitle.shown)
+        local height = tip.frame.height
+        tour.steps[2].title, tour.steps[2].icon = "The second", 123
+        tour:Did("one")
+        assert.are.equal("Tester", tip.title.text)
+        assert.are.equal("The second", tip.subtitle.text)
+        assert.are.equal(123, tip.icon.texture)
+        assert.is_true(tip.icon.shown and tip.subtitle.shown)
+        assert.is_true(tip.frame.height > height, "room for them")
+        tour.steps[3].title = "Without an icon"
+        tour:Did("two")
+        assert.is_false(tip.icon.shown)
+        assert.is_true(tip.subtitle.shown)
+        tour.steps[1].icon = 456
+        tour:Start()
+        assert.is_true(tip.icon.shown)
+        assert.are.equal("", tip.subtitle.text)
+    end)
+
     it("is tall enough for its text", function()
         local height = tip.frame.height
         tour.steps[2].text = ("long "):rep(40)

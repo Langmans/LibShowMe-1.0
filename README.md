@@ -27,6 +27,8 @@ tour = LibShowMe:NewTour({
     steps = {
         {
             key = "open",
+            title = "The window", -- and an icon before it: both may be left out
+            icon = "Interface\\Icons\\INV_Misc_Book_09",
             text = "Click here to open the window.",
             Target = function() return MyAddonButton end,
         },
