@@ -264,14 +264,20 @@ function Tour:Go(index)
     self:Finish(true)
 end
 
----Starts the tour at its first step, also when it was up already. Another tour that is up ends.
+---Starts the tour at its first step or the one with this key, also when it was up already. Another tour
+---that is up ends.
 ---@param self LibShowMeTour
-function Tour:Start()
+---@param key string?
+function Tour:Start(key)
     if lib.current then lib.current:Stop() end
     lib.current = self
     lib.fighting = InCombatLockdown()
     lib.watcher:Show()
-    self:Go(1)
+    local first = 1
+    for i, step in ipairs(self.steps) do
+        if step.key == key then first = i end
+    end
+    self:Go(first)
 end
 
 ---Ends the tour before its last step is done.

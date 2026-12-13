@@ -41,6 +41,7 @@ tour = LibShowMe:NewTour({
 })
 
 tour:Start()     -- from the first step, also when it was up already
+tour:Start("drag") -- or from this one
 tour:Did("open") -- in the button's OnClick: goes on, if the tour is at that step
 tour:At("open")  -- is it up and at that step?
 tour:Stop()

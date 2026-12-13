@@ -42,7 +42,7 @@
 ---@field OnStop? fun(finished: boolean)
 ---@field index? number the step it is at; nil when it is not up
 ---@field entered boolean the step has begun, not only been chosen during combat
----@field Start fun(self: LibShowMeTour)
+---@field Start fun(self: LibShowMeTour, key: string?)
 ---@field Stop fun(self: LibShowMeTour)
 ---@field Did fun(self: LibShowMeTour, key: string)
 ---@field At fun(self: LibShowMeTour, key: string): boolean

@@ -96,6 +96,13 @@ describe("a tour", function()
         assert.are.same({ false, true }, stopped)
     end)
 
+    it("starts at the step asked for", function()
+        tour:Start("two")
+        assert.are.equal(two, at())
+        tour:Start("nothing like it")
+        assert.are.equal(one, at())
+    end)
+
     it("passes over a step without anything to point at", function()
         two = nil
         tour:Did("one")
