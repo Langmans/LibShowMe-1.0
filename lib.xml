@@ -1,0 +1,7 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- What an addon that embeds the library includes. LibStub must be loaded before: the addon's own
+         copy, or this one's .toc. Guide.lua comes last: it ends the loading. -->
+    <Script file="LibShowMe-1.0.lua"/>
+    <Script file="Tour.lua"/>
+    <Script file="Guide.lua"/>
+</Ui>

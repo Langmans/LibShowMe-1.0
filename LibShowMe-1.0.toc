@@ -1,0 +1,9 @@
+## Interface: 16001, 11509, 20506, 38002, 50504, 120007
+## Title: LibShowMe-1.0
+## Notes: Guided tours for addons: an arrow at what to click, and on once you did.
+## Author: Langmans
+## Version: @project-version@
+## X-License: MIT
+
+Libs\LibStub\LibStub.lua
+lib.xml
