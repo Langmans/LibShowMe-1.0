@@ -110,7 +110,7 @@ In `.pkgmeta`:
 externals:
   Libs/LibShowMe-1.0:
     url: https://github.com/Langmans/LibShowMe-1.0.git
-    commit: <a commit of main>
+    tag: 1
 ```
 
 and include `Libs\LibShowMe-1.0\lib.xml` after LibStub. LibStub keeps the newest
