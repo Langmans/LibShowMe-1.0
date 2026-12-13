@@ -7,6 +7,7 @@
 ---@field NewTour fun(self: LibShowMe, info: LibShowMeInfo): LibShowMeTour
 ---@field NewGuide fun(self: LibShowMe, info: LibShowMeGuideInfo): LibShowMeGuide
 ---@field pending? boolean a copy is loading: its files may add to the library
+---@field plain? boolean what is drawn now is for an addon that wants the plain look
 ---@field Accent fun(): number[]
 ---@field NewBox fun(name: string?): Frame
 ---@field NewText fun(parent: Frame, size: number): FontString
@@ -26,6 +27,7 @@
 ---@field title string
 ---@field steps LibShowMeStep[]
 ---@field OnStop? fun(finished: boolean) the tour is over; finished: it got past its last step
+---@field plain? boolean the library's own look, also when ElvUI is loaded
 
 ---@class LibShowMeStep
 ---@field key string what Did must be called with to go on
@@ -42,6 +44,7 @@
 ---@field title string
 ---@field steps LibShowMeStep[]
 ---@field OnStop? fun(finished: boolean)
+---@field plain? boolean
 ---@field index? number the step it is at; nil when it is not up
 ---@field entered boolean the step has begun, not only been chosen during combat
 ---@field Start fun(self: LibShowMeTour, key: string?)
@@ -58,6 +61,7 @@
 
 ---What a tour has on the screen.
 ---@class LibShowMeTip
+---@field plain? boolean it has the plain look
 ---@field frame Frame the box with the text; the light and the arrow are its children
 ---@field title FontString
 ---@field count FontString
@@ -76,6 +80,7 @@
 ---@class LibShowMeGuideInfo
 ---@field title string
 ---@field pages LibShowMePage[]
+---@field plain? boolean the library's own look, also when ElvUI is loaded
 
 ---@class LibShowMePage
 ---@field key string for Open
@@ -83,20 +88,23 @@
 ---@field icon? string|number a texture's path or file id
 ---@field Lines fun(): LibShowMeLine[] what it says now, asked each time the page opens
 
----A line of a page: a heading, or a text with or without an icon before it. Texts may have the game's
+---A line of a page: a heading, a text or a row of a table, the last two with or without an icon before it. Texts may have the game's
 ---own colour and texture codes.
 ---@class LibShowMeLine
 ---@field heading? string
 ---@field text? string
+---@field cells? string[] texts that line up with those of the page's other rows; the last has the rest of the line
 ---@field icon? string|number
 
 ---@class LibShowMeGuide
 ---@field title string
 ---@field pages LibShowMePage[]
+---@field plain? boolean
 ---@field Open fun(self: LibShowMeGuide, key: string?)
 
 ---The guide's window.
 ---@class LibShowMeWindow
+---@field plain? boolean it has the plain look
 ---@field frame Frame
 ---@field title FontString
 ---@field close Button
@@ -116,7 +124,8 @@
 
 ---@class LibShowMeRow
 ---@field icon Texture
----@field text FontString
+---@field text FontString the first of its cells
+---@field cells FontString[]
 
 ---@class ElvUIFrame: Frame
 ---@field SetTemplate fun(self: ElvUIFrame, template: "Default"|"Transparent"?)

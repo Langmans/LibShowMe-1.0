@@ -9,7 +9,7 @@
 --   tour:Did("open") -- in the button's OnClick
 
 -- MINOR goes up by one with every new feature, and a release's tag is the MINOR it ships (README).
-local MAJOR, MINOR = "LibShowMe-1.0", 1
+local MAJOR, MINOR = "LibShowMe-1.0", 2
 
 ---@type LibShowMe?
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
@@ -26,10 +26,11 @@ local BACKDROP = {
     edgeSize = 1,
 }
 
----ElvUI's engine when it is loaded. Frames are made when they are first needed, so it may load after
----the library.
+---ElvUI's engine when it is loaded, and the addon that is being drawn for did not ask for the plain
+---look. Frames are made when they are first needed, so it may load after the library.
 ---@return ElvUIEngine?
 local function Elv()
+    if lib.plain then return nil end
     return type(ElvUI) == "table" and (ElvUI --[[@as ElvUIEngine[] ]])[1] or nil
 end
 

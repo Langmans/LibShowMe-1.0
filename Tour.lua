@@ -120,6 +120,7 @@ local function NewTip()
     end
 
     return {
+        plain = lib.plain,
         frame = frame,
         title = title,
         count = count,
@@ -217,7 +218,12 @@ end
 ---Points at the step's target as it is now; gone while the target is, and in combat.
 ---@param self LibShowMeTour
 function Tour:Update()
+    lib.plain = self.plain
     local tip, step = lib.tip, self.steps[self.index]
+    if tip and tip.plain ~= self.plain then
+        tip.frame:Hide()
+        tip = nil
+    end
     if not tip then
         tip = NewTip()
         lib.tip = tip
@@ -331,7 +337,7 @@ end
 ---@param info LibShowMeInfo
 ---@return LibShowMeTour
 function lib:NewTour(info)
-    local tour = { title = info.title, steps = info.steps, OnStop = info.OnStop, entered = false }
+    local tour = { title = info.title, steps = info.steps, OnStop = info.OnStop, plain = info.plain, entered = false }
     return setmetatable(tour, self.tourMeta) --[[@as LibShowMeTour]]
 end
 

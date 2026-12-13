@@ -13,7 +13,7 @@ local FRAME_NAME = "LibShowMeGuide"
 local WIDTH, HEIGHT, PADDING, TITLE_HEIGHT = 620, 440, 12, 34
 local TAB_WIDTH, TAB_HEIGHT, TAB_ICON = 170, 26, 18
 local TEXT_WIDTH = WIDTH - TAB_WIDTH - 4 * PADDING - 20 -- the scroll bar's
-local ICON, LINE_GAP, HEADING_GAP = 22, 8, 16
+local ICON, LINE_GAP, HEADING_GAP, COLUMN_GAP = 22, 8, 16, 14
 
 ---@param guide LibShowMeGuide
 ---@return LibShowMeWindow
@@ -43,6 +43,7 @@ local function NewWindow(guide)
     scroll:SetScrollChild(content)
 
     return {
+        plain = lib.plain,
         guide = guide,
         frame = frame,
         title = title,
@@ -80,37 +81,78 @@ local function NewTab(window, index)
 end
 
 ---@param window LibShowMeWindow
+---@param row LibShowMeRow
+---@return FontString
+local function NewCell(window, row)
+    local cell = lib.NewText(window.content, 12)
+    cell:SetSpacing(3)
+    row.cells[#row.cells + 1] = cell
+    return cell
+end
+
+---@param window LibShowMeWindow
 ---@param index number
 ---@return LibShowMeRow
 local function NewRow(window, index)
-    ---@type LibShowMeRow
-    local row = { icon = lib.NewIcon(window.content, ICON), text = lib.NewText(window.content, 12) }
-    row.text:SetSpacing(3)
+    local row = { icon = lib.NewIcon(window.content, ICON), cells = {} } --[[@as LibShowMeRow]]
+    row.text = NewCell(window, row)
     window.rows[index] = row
     return row
+end
+
+---Writes the texts in the rows, a line without cells in the first one.
+---@param window LibShowMeWindow
+---@param lines LibShowMeLine[]
+---@return number[] lefts where each column begins: past the widest cell of the one before it
+local function WriteLines(window, lines)
+    ---@type number[]
+    local widths = {}
+    for i, line in ipairs(lines) do
+        local row = window.rows[i] or NewRow(window, i)
+        local texts = line.cells or { line.heading or line.text or "" }
+        for column = 1, math.max(#texts, #row.cells) do
+            local cell, text = row.cells[column] or NewCell(window, row), texts[column]
+            cell:SetText(text or "")
+            cell:SetShown(text ~= nil)
+            if line.cells then widths[column] = math.max(widths[column] or 0, cell:GetUnboundedStringWidth()) end
+        end
+    end
+    ---@type number[]
+    local lefts = { 0 }
+    for column, width in ipairs(widths) do
+        lefts[column + 1] = lefts[column] + width + COLUMN_GAP
+    end
+    return lefts
 end
 
 ---@param window LibShowMeWindow
 ---@param lines LibShowMeLine[]
 local function DrawLines(window, lines)
+    local lefts = WriteLines(window, lines)
     local accent, y = lib.Accent(), 0
     for i, line in ipairs(lines) do
-        local row = window.rows[i] or NewRow(window, i)
+        local row = window.rows[i]
         local indent = line.icon and ICON + LINE_GAP or 0
-        row.text:SetWidth(TEXT_WIDTH - indent)
-        row.text:SetText(line.heading or line.text or "")
         if line.heading then
             row.text:SetTextColor(accent[1], accent[2], accent[3])
             if i > 1 then y = y + HEADING_GAP - LINE_GAP end
         else
             row.text:SetTextColor(1, 1, 1)
         end
-        local height = row.text:GetStringHeight()
+        local height, last = 0, line.cells and #line.cells or 1
+        for column = 1, last do
+            local cell, left = row.cells[column], lefts[column]
+            -- The last one has the rest of the line.
+            cell:SetWidth(column < last and lefts[column + 1] - left or TEXT_WIDTH - indent - left)
+            height = math.max(height, cell:GetStringHeight())
+        end
         -- One line of text stands in the middle of its icon, more begin at its top.
         local drop = line.icon and math.max(0, (ICON - height) / 2) or 0
-        row.text:ClearAllPoints()
-        row.text:SetPoint("TOPLEFT", indent, -y - drop)
-        row.text:Show()
+        for column = 1, last do
+            local cell = row.cells[column]
+            cell:ClearAllPoints()
+            cell:SetPoint("TOPLEFT", indent + lefts[column], -y - drop)
+        end
         row.icon:SetShown(line.icon ~= nil)
         if line.icon then
             row.icon:SetTexture(line.icon)
@@ -121,7 +163,9 @@ local function DrawLines(window, lines)
         y = y + height + LINE_GAP
     end
     for i = #lines + 1, #window.rows do
-        window.rows[i].text:Hide()
+        for _, cell in ipairs(window.rows[i].cells) do
+            cell:Hide()
+        end
         window.rows[i].icon:Hide()
     end
     window.content:SetHeight(y)
@@ -131,7 +175,12 @@ end
 ---@param self LibShowMeGuide
 ---@param key string?
 function Guide:Open(key)
+    lib.plain = self.plain
     local window = lib.window
+    if window and window.plain ~= self.plain then
+        window.frame:Hide()
+        window = nil
+    end
     if not window then
         window = NewWindow(self)
         lib.window = window
@@ -167,7 +216,8 @@ end
 ---@param info LibShowMeGuideInfo
 ---@return LibShowMeGuide
 function lib:NewGuide(info)
-    return setmetatable({ title = info.title, pages = info.pages }, self.guideMeta) --[[@as LibShowMeGuide]]
+    local guide = { title = info.title, pages = info.pages, plain = info.plain }
+    return setmetatable(guide, self.guideMeta) --[[@as LibShowMeGuide]]
 end
 
 -- Escape closes the window. The name stays the same for a newer copy's, so it is listed once.

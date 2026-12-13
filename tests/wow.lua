@@ -104,6 +104,9 @@ local function NewRegionClass()
         if self.center then return self.center[1], self.center[2] end
     end
     -- Text is 6 pixels per character wide.
+    function Region:GetUnboundedStringWidth()
+        return #self.text * 6
+    end
     function Region:GetTextWidth()
         return #self.text * 6
     end

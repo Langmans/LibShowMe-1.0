@@ -13,8 +13,9 @@ Shows players how a World of Warcraft addon works, in two ways:
 - **A guide**: a window with pages to read, with icons and coloured text, for
   who wants no tour.
 
-With [ElvUI](https://tukui.org/elvui) loaded both take its look. All addons
-share one arrow and one window.
+With [ElvUI](https://tukui.org/elvui) loaded both take its look, unless
+the addon gives `NewTour` and `NewGuide` `plain = true`. All addons share one
+arrow and one window.
 
 ## A tour
 
@@ -100,6 +101,17 @@ guide:Open("bar") -- at this one
 ```
 
 `Lines` is asked each time the page opens, so it can say how things are now.
+
+A line with `cells` is a row of a table:
+
+```lua
+{ cells = { "Warrior", "Might", "Kings" } },
+{ cells = { "Priest", "Wisdom", "Kings" } },
+```
+
+Every column is as wide as its widest cell on the page. The last cell of a row
+has the rest of the line, and goes on below when that is too little.
+
 Escape closes the window.
 
 ## Embedding
@@ -110,7 +122,7 @@ In `.pkgmeta`:
 externals:
   Libs/LibShowMe-1.0:
     url: https://github.com/Langmans/LibShowMe-1.0.git
-    tag: 1
+    tag: 2
 ```
 
 and include `Libs\LibShowMe-1.0\lib.xml` after LibStub. LibStub keeps the newest
