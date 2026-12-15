@@ -13,6 +13,10 @@ Shows players how a World of Warcraft addon works, in two ways:
 - **A guide**: a window with pages to read, with icons and coloured text, for
   who wants no tour.
 
+> [!NOTE]
+> **Inspiration:** Lightsworn's tutorial. There was no library for a tour with an arrow, and ElvUI
+> hides the game's own help tips, so I made one.
+
 With [ElvUI](https://tukui.org/elvui) loaded both take its look, unless
 the addon gives `NewTour` and `NewGuide` `plain = true`. All addons share one
 arrow and one window.
