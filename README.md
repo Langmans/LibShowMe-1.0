@@ -14,7 +14,7 @@ Shows players how a World of Warcraft addon works, in two ways:
   who wants no tour.
 
 > [!NOTE]
-> **Inspiration:** Lightsworn's tutorial. There was no library for a tour with an arrow, and ElvUI
+> **Inspiration:** Lightwork's tutorial. There was no library for a tour with an arrow, and ElvUI
 > hides the game's own help tips, so I made one.
 
 With [ElvUI](https://tukui.org/elvui) loaded both take its look, unless
